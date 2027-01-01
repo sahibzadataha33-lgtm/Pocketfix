@@ -6,15 +6,16 @@ import {
   getConfiguredProvider,
   getHealthPayload,
   processTroubleshootRequest,
-} from './lib/troubleshoot-core.js';
+} from '../lib/troubleshoot-core.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const PUBLIC_DIR = path.join(__dirname, 'public');
+const PROJECT_ROOT = path.join(__dirname, '..');
+const PUBLIC_DIR = path.join(PROJECT_ROOT, 'public');
 
 // Lightweight .env loader (does not overwrite existing environment variables).
 function loadDotEnv() {
-  const envPath = path.join(__dirname, '.env');
+  const envPath = path.join(PROJECT_ROOT, '.env');
   if (!fs.existsSync(envPath)) return;
   try {
     const content = fs.readFileSync(envPath, 'utf8');

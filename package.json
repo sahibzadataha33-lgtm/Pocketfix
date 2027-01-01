@@ -5,8 +5,8 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "start": "node server.js",
-    "dev": "node --watch server.js"
+    "start": "node scripts/local-server.js",
+    "dev": "node --watch scripts/local-server.js"
   },
   "engines": {
     "node": ">=20.0.0"
