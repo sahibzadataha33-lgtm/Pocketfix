@@ -1,0 +1,14 @@
+{
+  "name": "pocketfix-ai-phone-troubleshooter",
+  "version": "1.0.0",
+  "description": "Interactive AI-powered smartphone troubleshooting assistant with real LLM integration, safety warnings, and factory-reset data-loss protection.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PocketFix — Interactive AI Phone Troubleshooting Assistant</title>
+    <meta
+      name="description"
+      content="Get personalized, step-by-step smartphone troubleshooting powered by live AI. Select your phone brand and exact model, explain the issue, and receive safe guidance ordered from easiest to most advanced."
+    />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23171a1e'/%3E%3Crect x='9' y='5' width='14' height='22' rx='3' fill='none' stroke='%23ffffff' stroke-width='2'/%3E%3Cpath d='M11.5 16h2.2l1.4-2.8 2 5.6 1.5-2.8h1.9' fill='none' stroke='%236dd3e4' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="header-inner">
+        <a href="./" class="brand-lockup" id="brand-home-link" aria-label="PocketFix home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="6" y="2.5" width="12" height="19" rx="2.6" />
+              <path d="M8.5 12h2l1.3-2.5 1.8 5 1.4-2.5h1.5" />
+            </svg>
+          </span>
+          <span class="brand-name">PocketFix</span>
+        </a>
+
+        <div class="header-actions">
+          <button type="button" class="btn-ghost btn-sm" id="history-toggle-btn" hidden>
+            Recent checks
+          </button>
+          <span class="engine-status" id="engine-status" data-state="checking" aria-live="polite">
+            <span class="status-indicator" aria-hidden="true"></span>
+            <span id="engine-status-text">Checking AI…</span>
+          </span>
+        </div>
+      </div>
+    </header>
+
+    <main class="page-main">
+      <section class="intro-block" id="intro-section">
+        <h1 class="hero-title">Diagnose your phone problem, safely.</h1>
+        <p class="hero-subtitle">
+          Enter your exact phone model and describe what went wrong. Our AI analyzes likely causes and builds a step-by-step fix—from quick checks to advanced steps, with clear safety and data-loss warnings first.
+        </p>
+      </section>
+
+      <!-- Main intake form -->
+      <section class="intake-sheet" id="intake-section" aria-labelledby="form-heading">
+        <h2 id="form-heading" class="sr-only">Phone diagnostic form</h2>
+        <form id="diagnostic-form" novalidate>
+          <div class="form-grid-two">
+            <div class="field-group">
+              <label for="phone-brand" class="field-label">Phone brand <span class="req-mark" aria-hidden="true">*</span></label>
+              <div class="select-wrap">
+                <select id="phone-brand" name="brand" class="field-control" required>
+                  <option value="" disabled selected>Select a brand</option>
+                  <option value="Apple">Apple (iPhone)</option>
+                  <option value="Samsung">Samsung</option>
+                  <option value="Google">Google (Pixel)</option>
+                  <option value="Xiaomi">Xiaomi / Redmi / POCO</option>
+                  <option value="OnePlus">OnePlus</option>
+                  <option value="Oppo">Oppo</option>
+                  <option value="Vivo">Vivo</option>
+                  <option value="Realme">Realme</option>
+                  <option value="Infinix">Infinix</option>
+                  <option value="Tecno">Tecno</option>
+                  <option value="Motorola">Motorola</option>
+                  <option value="Nothing">Nothing</option>
+                  <option value="Honor">Honor</option>
+                  <option value="Huawei">Huawei</option>
+                  <option value="Nokia">Nokia</option>
+                  <option value="Sony">Sony (Xperia)</option>
+                  <option value="Asus">Asus (ROG / Zenfone)</option>
+                  <option value="Other">Other brand…</option>
+                </select>
+                <span class="select-chevron" aria-hidden="true">
+                  <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 6l4 4 4-4" />
+                  </svg>
+                </span>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="phone-model" class="field-label">Exact phone model <span class="req-mark" aria-hidden="true">*</span></label>
+              <input
+                type="text"
+                id="phone-model"
+                name="model"
+                class="field-control"
+                placeholder="e.g. Galaxy S24 Ultra or iPhone 15 Pro"
+                list="model-suggestions"
+                autocomplete="off"
+                maxlength="100"
+                required
+              />
+              <datalist id="model-suggestions"></datalist>
+            </div>
+          </div>
+
+          <div class="field-group custom-brand-row" id="custom-brand-group" hidden>
+            <label for="custom-brand" class="field-label">Enter brand name <span class="req-mark" aria-hidden="true">*</span></label>
+            <input
+              type="text"
+              id="custom-brand"
+              name="customBrand"
+              class="field-control"
+              placeholder="e.g. Fairphone, ZTE, Alcatel, Sharp"
+              autocomplete="off"
+              maxlength="60"
+            />
+          </div>
+
+          <div class="field-group">
+            <div class="label-row">
+              <label for="problem-description" class="field-label">Describe the problem <span class="req-mark" aria-hidden="true">*</span></label>
+              <span class="char-counter" id="char-counter" aria-live="polite">0 / 2000</span>
+            </div>
+            <textarea
+              id="problem-description"
+              name="problem"
+              class="field-control field-textarea"
+              rows="4"
+              maxlength="2000"
+              placeholder="Be specific: what happens, when did it start, any error messages, sounds, heat, or drops? For example: 'Battery jumps from 35% to 5% in minutes and gets very warm near the camera while charging.'"
+              required
+            ></textarea>
+            <div class="starter-row" aria-label="Prompt starters">
+              <span class="starter-label">Start from:</span>
+              <button type="button" class="starter-chip" data-starter="Won't charge past 0% even after trying another cable. The screen stays black.">Won't charge</button>
+              <button type="button" class="starter-chip" data-starter="Phone is overheating during normal use and battery drains much faster than usual.">Overheating &amp; battery drain</button>
+              <button type="button" class="starter-chip" data-starter="Touch screen is unresponsive in parts of the display and sometimes registers ghost touches.">Touch screen glitch</button>
+              <button type="button" class="starter-chip" data-starter="Mobile data and calls keep dropping with 'No Service' even though other phones have signal.">Network drops</button>
+              <button type="button" class="starter-chip" data-starter="Phone fell into shallow water briefly and now the speaker sounds muffled.">Water exposure</button>
+            </div>
+          </div>
+
+          <details class="context-details" id="extra-context-details">
+            <summary class="context-summary">
+              <span>Add extra context</span>
+              <span class="summary-optional">Optional — improves accuracy</span>
+            </summary>
+            <div class="context-body">
+              <div class="field-group">
+                <label for="os-version" class="field-label">OS / Software version</label>
+                <input
+                  type="text"
+                  id="os-version"
+                  name="osVersion"
+                  class="field-control"
+                  placeholder="e.g. iOS 18.2, One UI 6.1, Android 15, HyperOS 2"
+                  maxlength="60"
+                />
+              </div>
+              <fieldset class="event-fieldset">
+                <legend class="field-label">Did any of these happen recently?</legend>
+                <div class="event-options">
+                  <label class="event-check"><input type="checkbox" name="recentEvent" value="Software update" /><span>Software update</span></label>
+                  <label class="event-check"><input type="checkbox" name="recentEvent" value="Dropped or impact" /><span>Dropped or impact</span></label>
+                  <label class="event-check"><input type="checkbox" name="recentEvent" value="Water or moisture" /><span>Water or moisture</span></label>
+                  <label class="event-check"><input type="checkbox" name="recentEvent" value="New charger or cable" /><span>New charger or cable</span></label>
+                  <label class="event-check"><input type="checkbox" name="recentEvent" value="New app installed" /><span>New app installed</span></label>
+                </div>
+              </fieldset>
+            </div>
+          </details>
+
+          <p class="form-error" id="form-error" role="alert" hidden></p>
+
+          <div class="form-footer">
+            <p class="safety-assurance">
+              <svg viewBox="0 0 18 18" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 1.8l6 2.4v4.6c0 3.7-2.5 6.4-6 7.4-3.5-1-6-3.7-6-7.4V4.2L9 1.8z" />
+                <path d="M6.4 9.2l1.8 1.8 3.6-3.8" />
+              </svg>
+              Live AI analysis with hazard &amp; data-loss checks
+            </p>
+            <button type="submit" class="btn-primary" id="find-solution-btn">
+              <span class="btn-label">Find Solution</span>
+              <span class="btn-arrow" aria-hidden="true">
+                <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 8h10M9 4l4 4-4 4" />
+                </svg>
+              </span>
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Loading state -->
+      <section class="loading-sheet" id="loading-section" aria-live="polite" aria-busy="true" hidden>
+        <div class="loading-header">
+          <div class="scan-spinner" aria-hidden="true"></div>
+          <div class="loading-copy">
+            <h2 class="loading-title" id="loading-title">Analyzing your device…</h2>
+            <p class="loading-stage" id="loading-stage">Identifying hardware profile and OS menu paths</p>
+          </div>
+        </div>
+        <div class="loading-track" aria-hidden="true">
+          <div class="loading-track-bar" id="loading-progress-bar"></div>
+        </div>
+        <div class="skeleton-layout" aria-hidden="true">
+          <div class="skel-line skel-wide"></div>
+          <div class="skel-line skel-mid"></div>
+          <div class="skel-spacer"></div>
+          <div class="skel-block"></div>
+          <div class="skel-block"></div>
+        </div>
+      </section>
+
+      <!-- Error / API configuration panel -->
+      <section class="alert-sheet" id="error-section" role="alert" hidden>
+        <div class="alert-sheet-head">
+          <span class="alert-icon" aria-hidden="true">
+            <svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="10" cy="10" r="8" />
+              <path d="M10 6.5v4.2M10 13.7h.01" />
+            </svg>
+          </span>
+          <div>
+            <h2 class="alert-title" id="error-title">Unable to generate solution</h2>
+            <p class="alert-message" id="error-message"></p>
+          </div>
+        </div>
+        <div class="setup-code-box" id="setup-hint-box" hidden>
+          <p class="setup-hint-lead">To enable live AI troubleshooting, set one API key in the server environment and restart:</p>
+          <pre class="code-snippet"><code>export GEMINI_API_KEY="your-key-here"
+npm start</code></pre>
+          <p class="setup-hint-foot">Also supports <code>OPENAI_API_KEY</code> and <code>ANTHROPIC_API_KEY</code>. PocketFix never generates fake or pre-written answers.</p>
+        </div>
+        <div class="alert-actions">
+          <button type="button" class="btn-secondary" id="error-retry-btn">Try again</button>
+          <button type="button" class="btn-ghost" id="error-edit-btn">Edit details</button>
+        </div>
+      </section>
+
+      <!-- Diagnostic results -->
+      <section class="results-wrap" id="results-section" aria-live="polite" hidden>
+        <!-- Urgent hazard alert injected here if applicable -->
+        <div class="urgent-alert-banner" id="urgent-alert-banner" role="alert" hidden></div>
+
+        <!-- Header summary sheet -->
+        <div class="result-header-sheet">
+          <div class="result-meta-top">
+            <span class="device-pill" id="result-device-pill"></span>
+            <span class="urgency-tag" id="result-urgency-tag"></span>
+          </div>
+          <h2 class="result-summary-title" id="result-problem-summary"></h2>
+          <div class="result-header-foot">
+            <span class="ai-attribution" id="result-ai-meta"></span>
+            <div class="result-toolbar">
+              <button type="button" class="btn-ghost btn-sm" id="copy-guide-btn">Copy guide</button>
+              <button type="button" class="btn-ghost btn-sm" id="print-guide-btn">Print</button>
+              <button type="button" class="btn-secondary btn-sm" id="new-diagnosis-btn">New check</button>
+            </div>
+          </div>
+
+          <div class="progress-bar-row" id="progress-row">
+            <div class="progress-label-row">
+              <span class="progress-label">Troubleshooting progress</span>
+              <span class="progress-count" id="progress-count">0 of 0 steps done</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="progress-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Resolution celebration banner -->
+        <div class="solved-banner" id="solved-banner" hidden>
+          <div>
+            <h3 class="solved-title" id="solved-title">Glad that fixed your phone!</h3>
+            <p class="solved-copy" id="solved-copy">You can stop here—no need to try the remaining advanced steps.</p>
+          </div>
+          <button type="button" class="btn-secondary btn-sm" id="solved-new-btn">Check another issue</button>
+        </div>
+
+        <!-- Possible causes -->
+        <section class="content-sheet" aria-labelledby="causes-heading">
+          <div class="section-head">
+            <h3 id="causes-heading" class="section-title">Possible causes</h3>
+            <span class="section-caption">Ranked from most to least likely</span>
+          </div>
+          <div class="causes-list" id="causes-list"></div>
+        </section>
+
+        <!-- Step-by-step solutions -->
+        <section class="solutions-section" aria-labelledby="solutions-heading">
+          <div class="section-head solutions-head">
+            <div>
+              <h3 id="solutions-heading" class="section-title">Troubleshooting steps</h3>
+              <p class="section-caption">Ordered from easiest &amp; safest to most advanced. Test your phone after each step.</p>
+            </div>
+          </div>
+          <div class="solutions-list" id="solutions-list"></div>
+        </section>
+
+        <!-- Service center & prevention notes -->
+        <div class="guidance-grid">
+          <section class="guidance-panel" aria-labelledby="pro-help-heading">
+            <h3 id="pro-help-heading" class="guidance-title">When to seek professional repair</h3>
+            <p class="guidance-text" id="pro-help-text"></p>
+          </section>
+          <section class="guidance-panel" aria-labelledby="prevention-heading" id="prevention-panel">
+            <h3 id="prevention-heading" class="guidance-title">Prevention tip</h3>
+            <p class="guidance-text" id="prevention-text"></p>
+          </section>
+        </div>
+
+        <!-- Live AI follow-up assistant -->
+        <section class="content-sheet followup-sheet" aria-labelledby="followup-heading">
+          <div class="section-head">
+            <h3 id="followup-heading" class="section-title">Ask a follow-up question</h3>
+            <span class="section-caption">Still stuck or unsure about a step?</span>
+          </div>
+          <div class="followup-thread" id="followup-thread" aria-live="polite"></div>
+          <form class="followup-form" id="followup-form" novalidate>
+            <label for="followup-input" class="sr-only">Follow-up question</label>
+            <input
+              type="text"
+              id="followup-input"
+              class="field-control followup-input"
+              placeholder="e.g. What if the screen stays black after the force restart?"
+              maxlength="1000"
+              autocomplete="off"
+            />
+            <button type="submit" class="btn-primary btn-sm" id="followup-submit-btn">Ask AI</button>
+          </form>
+          <p class="form-error" id="followup-error" role="alert" hidden></p>
+        </section>
+      </section>
+    </main>
+
+    <!-- Slide-over recent checks drawer -->
+    <div class="drawer-backdrop" id="history-backdrop" hidden></div>
+    <aside class="history-drawer" id="history-drawer" aria-label="Recent diagnostic checks" hidden>
+      <div class="drawer-header">
+        <h2 class="drawer-title">Recent checks</h2>
+        <button type="button" class="btn-ghost btn-sm" id="history-close-btn" aria-label="Close recent checks">Close</button>
+      </div>
+      <p class="drawer-note">Saved locally in this browser only.</p>
+      <div class="history-list" id="history-list"></div>
+      <div class="drawer-footer">
+        <button type="button" class="btn-ghost btn-sm" id="history-clear-btn">Clear history</button>
+      </div>
+    </aside>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <p>PocketFix provides AI-generated troubleshooting guidance. Always back up your data before any reset and consult an authorized technician for hardware or battery hazards.</p>
+      </div>
+    </footer>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
